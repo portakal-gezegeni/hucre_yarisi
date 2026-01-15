@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hücre Koşusu - Üst Soru Paneli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@600&display=swap');
+
+        body {
+            margin: 0;
+            background: #020008;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Üst Soru Paneli */
+        #top-task-bar {
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(90deg, #1a0033 0%, #000 50%, #1a0033 100%);
+            border-bottom: 3px solid #ff00ff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            padding: 0 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(255, 0, 255, 0.3);
+        }
+
+        #task-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            color: #ff00ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        #current-task {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Ana İçerik Alanı */
+        #main-layout {
+            display: flex;
+            flex-grow: 1;
+            position: relative;
+        }
+
+        /* Yan Panel */
+        #side-panel {
+            width: 220px;
+            background: rgba(10, 0, 30, 0.9);
+            border-right: 2px solid #00f3ff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            z-index: 200;
+        }
+
+        #game-container {
+            position: relative;
+            flex-grow: 1;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #game-canvas {
+            background: radial-gradient(circle, #0d0025 0%, #020008 100%);
+            display: block;
+        }
+
+        .stat-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            color: #00f3ff;
+            margin-top: 20px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        /* Kontroller */
+        #touch-controls {
+            position: absolute;
+            bottom: 40px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 20px;
+            pointer-events: none;
+        }
+
+        .ctrl-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 243, 255, 0.1);
+            border: 2px solid #00f3ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: #fff;
+            pointer-events: auto;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .ctrl-btn:active {
+            background: rgba(0, 243, 255, 0.4);
+            transform: scale(0.95);
+        }
+
+        #overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .btn-start {
+            padding: 15px 50px;
+            background: #ff00ff;
+            color: #fff;
+            font-weight: bold;
+            border-radius: 30px;
+            font-family: 'Orbitron', sans-serif;
+            box-shadow: 0 0 20px #ff00ff;
+            transition: 0.3s;
+        }
+
+        .feedback {
+            position: absolute;
+            font-weight: bold;
+            font-size: 36px;
+            pointer-events: none;
+            animation: floatUp 1.2s ease-out forwards;
+            z-index: 600;
+            font-family: 'Orbitron';
+        }
+
+        @keyframes floatUp {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(-120px) scale(1.5); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="top-task-bar">
+    <div id="task-label">Aktif Görev</div>
+    <div id="current-task">Görevi Bekleyin...</div>
+</div>
+
+<div id="main-layout">
+    <div id="side-panel">
+        <div class="stat-label">HÜCRE SAĞLIĞI</div>
+        <div id="lives" class="stat-value" style="color: #ff4d4d;">❤️❤️❤️</div>
+        
+        <div class="stat-label">ATP PUANI</div>
+        <div id="score" class="stat-value" style="color: #39ff14;">0</div>
+
+        <div style="margin-top: auto; font-size: 13px; color: #888; border-top: 1px solid #333; pt-2;">
+            <p><strong>Nasıl Oynanır?</strong></p>
+            <p>Üstteki görevi oku ve doğru organeli topla.</p>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        
+        <div id="touch-controls">
+            <div class="ctrl-btn" id="left-btn">←</div>
+            <div class="ctrl-btn" id="right-btn">→</div>
+        </div>
+
+        <div id="overlay">
+            <h1 style="font-size: 40px; color: #00f3ff; font-family: 'Orbitron'; margin-bottom: 10px;">HÜCRE KOŞUSU</h1>
+            <p style="color: #aaa; margin-bottom: 30px;">Tempo: Çok Yavaş & Eğitici</p>
+            <button class="btn-start" onclick="startGame()">OYUNA BAŞLA</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives');
+    const taskEl = document.getElementById('current-task');
+    const overlay = document.getElementById('overlay');
+
+    let gameActive = false;
+    let score = 0;
+    let lives = 3;
+    let speed = 1.2; // HIZ DAHA DA DÜŞÜRÜLDÜ (1.2)
+    let playerLane = 1;
+    let playerX = 0;
+    let items = [];
+    let frame = 0;
+    let currentQuestion = null;
+
+    const laneWidth = 120;
+    const lanes = [];
+
+    const organelleData = [
+        { name: "MİTOKONDRİ", task: "Enerji (ATP) üretim merkezidir.", color: "#ff4d4d" },
+        { name: "RİBOZOM", task: "Protein sentezi yapar.", color: "#ffff00" },
+        { name: "GOLGİ", task: "Salgı üretir ve paketleme yapar.", color: "#ff00ff" },
+        { name: "LİZOZOM", task: "Hücre içi sindirimden sorumludur.", color: "#00ff00" },
+        { name: "KOFUL", task: "Besin, su ve atıkları depolar.", color: "#00f3ff" },
+        { name: "E.R.", task: "Hücre içi madde iletimini sağlar.", color: "#ffffff" },
+        { name: "KLOROPLAST", task: "Fotosentez ile besin üretir.", color: "#2ecc71" }
+    ];
+
+    function resize() {
+        const container = document.getElementById('game-container');
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight;
+        lanes[0] = canvas.width / 2 - laneWidth;
+        lanes[1] = canvas.width / 2;
+        lanes[2] = canvas.width / 2 + laneWidth;
+        playerX = lanes[playerLane];
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function setNextQuestion() {
+        let next;
+        do {
+            next = organelleData[Math.floor(Math.random() * organelleData.length)];
+        } while (currentQuestion && next.name === currentQuestion.name);
+        currentQuestion = next;
+        taskEl.innerText = currentQuestion.task;
+    }
+
+    function moveLeft() { if (playerLane > 0) playerLane--; }
+    function moveRight() { if (playerLane < 2) playerLane++; }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') moveLeft();
+        if (e.key === 'ArrowRight') moveRight();
+    });
+
+    document.getElementById('left-btn').addEventListener('pointerdown', moveLeft);
+    document.getElementById('right-btn').addEventListener('pointerdown', moveRight);
+
+    function createFeedback(text, color) {
+        const div = document.createElement('div');
+        div.className = 'feedback';
+        div.innerText = text;
+        div.style.color = color;
+        // Geri bildirim oyun alanı içinde görünsün
+        div.style.left = (canvas.width / 2 + 100) + 'px';
+        div.style.top = (canvas.height / 2) + 'px';
+        document.getElementById('game-container').appendChild(div);
+        setTimeout(() => div.remove(), 1200);
+    }
+
+    function startGame() {
+        gameActive = true;
+        score = 0;
+        lives = 3;
+        speed = 1.2;
+        items = [];
+        frame = 0;
+        scoreEl.innerText = "0";
+        livesEl.innerText = "❤️❤️❤️";
+        overlay.style.display = 'none';
+        setNextQuestion();
+        resize(); // Boyutları tekrar doğrula
+        animate();
+    }
+
+    function spawn() {
+        // Çok seyrek geliş (Her 180 karede bir)
+        if (frame % 180 === 0) {
+            const lane = Math.floor(Math.random() * 3);
+            const r = Math.random();
+            
+            if (r < 0.15) { // Az sayıda engel
+                items.push({ type: 'obstacle', lane, y: -50 });
+            } else {
+                // Doğru organelin çıkma şansı artırıldı
+                const isCorrect = Math.random() < 0.5;
+                const data = isCorrect ? currentQuestion : organelleData[Math.floor(Math.random() * organelleData.length)];
+                items.push({ type: 'organelle', lane, y: -50, data });
+            }
+        }
+    }
+
+    function animate() {
+        if (!gameActive) return;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Şerit Çizgileri
+        ctx.setLineDash([20, 20]);
+        ctx.strokeStyle = "rgba(0, 243, 255, 0.1)";
+        lanes.forEach(lx => {
+            ctx.beginPath();
+            ctx.moveTo(lx, 0);
+            ctx.lineTo(lx, canvas.height);
+            ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Oyuncu Yumuşak Hareket
+        const targetX = lanes[playerLane];
+        playerX += (targetX - playerX) * 0.12;
+        
+        // Oyuncu Işıltısı
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#00f3ff";
+        ctx.fillStyle = "#00f3ff";
+        ctx.beginPath();
+        ctx.arc(playerX, canvas.height - 100, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Nesne Döngüsü
+        for (let i = items.length - 1; i >= 0; i--) {
+            const item = items[i];
+            item.y += speed;
+
+            const ix = lanes[item.lane];
+            
+            if (item.type === 'obstacle') {
+                ctx.fillStyle = "#ff4d4d";
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "#ff4d4d";
+                ctx.fillRect(ix - 25, item.y - 25, 50, 50);
+            } else {
+                // Organel Kartı
+                ctx.fillStyle = item.data.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = item.data.color;
+                ctx.beginPath();
+                ctx.roundRect(ix - 55, item.y - 30, 110, 60, 15);
+                ctx.fill();
+                
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = "#000";
+                ctx.font = "bold 14px Orbitron";
+                ctx.textAlign = "center";
+                ctx.fillText(item.data.name, ix, item.y + 5);
+            }
+
+            // Çarpışma Kontrolü
+            if (item.lane === playerLane && Math.abs(item.y - (canvas.height - 100)) < 45) {
+                if (item.type === 'obstacle') {
+                    lives--;
+                    createFeedback("-1 CAN", "#ff4d4d");
+                } else if (item.data.name === currentQuestion.name) {
+                    score += 100;
+                    createFeedback("HARİKA!", "#39ff14");
+                    setNextQuestion();
+                } else {
+                    score = Math.max(0, score - 20);
+                    createFeedback("DİKKAT!", "#ffb300");
+                }
+                items.splice(i, 1);
+                
+                scoreEl.innerText = score;
+                livesEl.innerText = "❤️".repeat(lives);
+                if (lives <= 0) {
+                    gameActive = false;
+                    overlay.style.display = 'flex';
+                    overlay.querySelector('h1').innerText = "HÜCRE PARÇALANDI!";
+                }
+            }
+
+            if (item.y > canvas.height + 100) items.splice(i, 1);
+        }
+
+        spawn();
+        frame++;
+        requestAnimationFrame(animate);
+    }
+</script>
+</body>
+</html>
